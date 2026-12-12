@@ -10,10 +10,12 @@ onto the 704x480 sensor raster (field.to_sensor) -- Jacob's convention for his
 640 x 7.4 um mid-mag scenes.  Field of view: 579.4 x 438.7 um vs the real
 579.6 x 438.7 um.
 
-Usage: /programs/pytorch/envs/pt/bin/python make_scene.py [--name N] [crystal args]
+Usage: python3 jacob_run/make_scene.py [--name N] [crystal args]
   default: the plate from scene.yaml (--preset plate --dim 0.04 0.01)
   rod:     --name james_himag_rod --preset needle --dim 0.010 0.050 --c-tilt 15 10
   thick:   ... rod args ... --name james_himag_rod_thick --volume 0.00233
+Inputs come from this repository; writes WORK/scene_files/NAME.yaml and
+WORK/components/NAME/ (WORK: see _paths.py; default jacob_run/work).
 """
 import argparse
 import os
@@ -22,6 +24,8 @@ import sys
 
 import numpy as np
 import yaml
+
+from _paths import REPO, work as work_path
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--name", default="james_himag")
@@ -37,6 +41,10 @@ ap.add_argument("--drop-half-thickness", type=float, default=None, metavar="MM",
                      "the same rim, with this peak thickness per side (overrides --volume)")
 ap.add_argument("--nylon-mu", type=float, default=None, metavar="PER_MM",
                 help="nylon mu_optical (scene.yaml has 0.1; 20 fits real_loop_himag.jpg)")
+ap.add_argument("--base", default=None, metavar="YAML",
+                help="scene whose camera optics, geometry, beam and materials are kept "
+                     "(default: scene.yaml in the repository root if it exists, else "
+                     "template.yaml)")
 args = ap.parse_args()
 
 
@@ -80,8 +88,7 @@ def mesh_volume(verts, faces):
     f = np.asarray(faces)
     return abs(np.einsum("ij,ij->i", v[f[:, 0]], np.cross(v[f[:, 1]], v[f[:, 2]])).sum()) / 6.0
 
-SRC = "/home/jamesh/projects/loop_sim/claude"
-OUT = "/home/jamesh/projects/loop_sim/jacob_run"     # work dir (scripts live in the repo)
+SRC = REPO                                         # hoop.yaml, add_*.py, scene.yaml
 PY = sys.executable
 
 PX_H_UM, PX_V_UM = 0.8233, 0.9139
@@ -89,8 +96,7 @@ Y_SCALE = PX_V_UM / PX_H_UM
 SENSOR_W, SENSOR_H = 704, 480
 CAM_W = round(SENSOR_W * PX_H_UM / PX_V_UM)          # 634
 
-work = os.path.join(OUT, "components", args.name)
-os.makedirs(work, exist_ok=True)
+work = work_path("components", args.name, "")
 
 hoop = yaml.safe_load(open(os.path.join(SRC, "hoop.yaml")))
 hoop["fiber"]["waypoints"] = [[x, round(y * Y_SCALE, 6), z]
@@ -130,7 +136,12 @@ if args.drop_half_thickness:
     print(f"drop reshaped (Young-Laplace, small slope): peak {args.drop_half_thickness*1e3:.1f} "
           f"um/side, volume {mesh_volume(new_v, dshape['faces'])*1e3:.2f} nL")
 
-scene = yaml.safe_load(open(os.path.join(SRC, "scene.yaml")))
+base = args.base or os.path.join(SRC, "scene.yaml")
+if not os.path.exists(base) and not args.base:
+    print(f"{base} not found (it is built by the README pipeline); using template.yaml",
+          file=sys.stderr)
+    base = os.path.join(SRC, "template.yaml")
+scene = yaml.safe_load(open(base))
 if args.nylon_mu is not None:
     scene["materials"]["nylon"]["mu_optical"] = args.nylon_mu
 scene["camera"].update(width=CAM_W, height=SENSOR_H, pixel_size=PX_V_UM * 1e-3)
@@ -141,7 +152,7 @@ scene["motor"] = {"tx": round((oc - SENSOR_W / 2) * PX_H_UM * 1e-3, 6),
 # Priority order: crystal before droplet.
 scene["objects"] = loop["objects"] + crystal["objects"] + droplet["objects"]
 
-out = os.path.join(OUT, "scene_files", args.name + ".yaml")
+out = work_path("scene_files", args.name + ".yaml")
 with open(out, "w") as f:
     yaml.safe_dump(scene, f, default_flow_style=None, sort_keys=False)
 print(f"wrote {out}")

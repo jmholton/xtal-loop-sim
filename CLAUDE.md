@@ -74,13 +74,14 @@ a small `n_cond` on CPU.
 
 ## Settings
 
-No configuration files, no environment variables, no cluster. Everything comes from the scene
-YAML (camera, geometry, beam, materials, objects) and command-line options. The `.slurm` and
-`.bash` helpers are the author's examples. They hard-code an absolute working directory, an
-interpreter path and Slurm resource lines, so edit them before use. Slurm is never required.
-Several scripts (`render.py`, `generate_scene.py`, `add_*.py`) start with a `sys.path.insert` of
-an absolute directory from the original setup. That is harmless elsewhere (the script's own
-directory is already on the path) and can be deleted.
+The renderer needs no configuration: everything comes from the scene YAML (camera, geometry,
+beam, materials, objects) and command-line options. The `.slurm` and `.bash` helpers source
+`common.sh`, which picks the Python (`$PT`, then `python3` with numpy, then
+`/programs/pytorch/envs/pt/bin/python`) and checks for a CUDA GPU. Optional settings
+(`PT`, `SLURM_ACCOUNT`, `SLURM_PARTITION`, `SLURM_EXTRA`, `JACOB_REPO`, `JACOB_PYTHON`,
+`JACOB_WORK`) come from the environment, then a git-ignored `settings.local` (copy
+`settings.template`). Slurm is never required: `submit.sh JOB.slurm` uses sbatch if it exists
+and runs locally otherwise, and every `.slurm` file also runs under plain `bash`.
 
 ## Testing
 
@@ -118,8 +119,9 @@ A jump well beyond that means something broke. The GPU is typically 20-50x faste
   looked up per face and are already float64.
 - Condenser rays start 50 mm upstream and are shifted laterally so they converge on the pixel
   centre. Without the shift, off-axis rays miss the sample entirely.
-- `jacob_run/` drives a separately maintained fork of this renderer with a different camera
-  server (frame libraries, a web UI). It is not runnable against this branch's `loop_sim`
-  alone, and its scripts contain absolute paths from the original setup. Read it as worked
-  examples (ice flecks, collimated beam scans, runtime monkey-patching rather than editing the
-  upstream code). It is not part of the core package.
+- `jacob_run/` drives the renderer on this repository's `performance-correctness-optimizations`
+  branch (Jacob Doughty's fork, with frame libraries and a web UI camera server). Its
+  generators (`make_scene.py`, `add_ice.py`) run against this branch; the render, library,
+  postprocess, beam-scan and serve steps need a checkout of that branch named by `JACOB_REPO`
+  (see `jacob_run/README.md`). Paths resolve through `jacob_run/_paths.py`. It is not part of
+  the core package.

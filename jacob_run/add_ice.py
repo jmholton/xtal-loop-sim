@@ -8,9 +8,9 @@ the renderer's interval logic exactly as the crystal does.  Flecks are listed
 FIRST in the object list so the part that sits inside the fiber (or the drop)
 is ice, not nylon.
 
-Usage: /programs/pytorch/envs/pt/bin/python add_ice.py SCENE_IN NAME [--n 30]
+Usage: python3 jacob_run/add_ice.py SCENE_IN NAME [--n 30]
        [--size 0.003 0.012] [--seed 1]
-writes scene_files/NAME.yaml
+writes WORK/scene_files/NAME.yaml (WORK: see _paths.py; default jacob_run/work)
 """
 import argparse
 import os
@@ -19,7 +19,9 @@ import sys
 import numpy as np
 import yaml
 
-sys.path.insert(0, "/home/jamesh/projects/loop_sim/claude")
+from _paths import REPO, work
+
+sys.path.insert(0, REPO)
 from loop_sim.scene.tube import neville_sample  # noqa: E402
 
 ap = argparse.ArgumentParser()
@@ -127,7 +129,7 @@ if args.n_drop and drops:
         add("drop", p + fn[f] * 0.25 * size, fn[f], size)
 
 scene["objects"] = flecks + scene["objects"]
-out = os.path.join("/home/jamesh/projects/loop_sim/jacob_run", "scene_files", args.name + ".yaml")
+out = work("scene_files", args.name + ".yaml")
 with open(out, "w") as fh:
     yaml.safe_dump(scene, fh, default_flow_style=None, sort_keys=False)
 print(f"wrote {out}")

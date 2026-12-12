@@ -14,13 +14,15 @@
    negated going in (and coming back out of servable_pose); the stored frames
    need no rebuild -- their window offset (centre_y ~ 0.1 um) is negligible.
 
-cd /home/jadoughty/projects/loop_sim_MINE/xtal-loop-sim && \
-    .venv/bin/python /home/jamesh/projects/loop_sim/jacob_run/serve.py [camera_server args]
+Needs Jacob's renderer (JACOB_REPO, or run from inside that checkout; see _paths.py):
+    $JACOB_REPO/.venv/bin/python jacob_run/serve.py [camera_server args]
+The server binds 0.0.0.0 unless given --host 127.0.0.1.
 """
 import os
-import sys
 
-sys.path.insert(0, os.getcwd())
+from _paths import jacob_repo
+
+jacob_repo()
 from loop_sim.server import camera_server as cs  # noqa: E402
 
 STATIC = os.path.join(os.path.dirname(os.path.realpath(__file__)), "static")

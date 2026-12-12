@@ -2,7 +2,7 @@
 # submit.sh: run a *.slurm job script on Slurm if there is one, otherwise locally.
 #
 #   bash submit.sh run_gpu.slurm
-#   NAME=james_himag_rod60 bash submit.sh jacob_run/oneshot.slurm
+#   bash submit.sh jacob_run/oneshot.slurm james_himag_rod60
 #   LOCAL=1 bash submit.sh run_gpu.slurm         # force a local run
 #
 # Optional settings (environment or settings.local; see settings.template):

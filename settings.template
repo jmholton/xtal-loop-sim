@@ -20,4 +20,4 @@
 # Its Python.  Default: .venv/bin/python inside JACOB_REPO if present, else python3.
 #JACOB_PYTHON=
 # Where generated scenes, renders and frame libraries go.  Default: jacob_run/work
-#JACOB_WORK=/scratch/me/jacob_run
+#JACOB_WORK=/path/to/big/disk/jacob_run

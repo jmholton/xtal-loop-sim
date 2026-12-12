@@ -24,12 +24,12 @@ tens of um of protein or water at typical energies.  The scan is horizontal
 (along camera_fast, the spindle axis), with x = 0 and the beam's vertical centre
 on the crystal centre.
 
-Run with Jacob's venv:
-  cd /home/jadoughty/projects/loop_sim_MINE/xtal-loop-sim && env PYTHONPATH=. \\
-      .venv/bin/python /home/jamesh/projects/loop_sim/jacob_run/beam_scan.py SCENE \\
+Needs Jacob's renderer (JACOB_REPO, see _paths.py); run with its Python:
+  $JACOB_REPO/.venv/bin/python jacob_run/beam_scan.py SCENE \\
       [--fwhm H V [H V ...]] [--aperture W H [W H ...]] [--phi 0 80] [--range 150]
       [--step 0.5] [--grid 1]
 writes probe/<stem>_beam_scan.csv and probe/<stem>_beam_scan.png in the work dir
+(WORK, default jacob_run/work)
 """
 import argparse
 import os
@@ -40,7 +40,10 @@ import numpy as np
 import yaml
 from scipy.spatial import ConvexHull
 
-from loop_sim.scene.scene import load
+from _paths import WORK, jacob_repo
+
+jacob_repo()
+from loop_sim.scene.scene import load  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("scene")
@@ -62,7 +65,6 @@ K = 2 * np.sqrt(2 * np.log(2))
 MATS = ["crystal", "nylon", "solvent"]
 LABEL = {"crystal": "crystal (Bragg)", "nylon": "nylon loop", "solvent": "drop (solvent)"}
 
-WORK = "/home/jamesh/projects/loop_sim/jacob_run"
 stem = os.path.splitext(os.path.basename(args.scene))[0]
 spec = yaml.safe_load(open(args.scene))
 g = spec["geometry"]
@@ -141,6 +143,7 @@ for phi in args.phi:
 
 rows = np.array(rows)
 out = os.path.join(WORK, "probe", f"{stem}_beam_scan")
+os.makedirs(os.path.dirname(out), exist_ok=True)
 np.savetxt(out + ".csv", rows, delimiter=",", fmt=["%g", "%g", "%g", "%g", "%g", "%d", "%g", "%.5f"],
            header="phi_deg,fwhm_h_um,fwhm_v_um,aperture_w_um,aperture_h_um,"
                   "material(0=crystal 1=nylon 2=solvent),"
