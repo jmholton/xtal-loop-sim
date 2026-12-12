@@ -42,7 +42,7 @@ Full pipeline
     python3 render.py scene.yaml
 """
 import sys, os, argparse
-sys.path.insert(0, '/home/jamesh/projects/loop_sim/claude')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # repo root, for loop_sim
 
 import numpy as np
 import yaml

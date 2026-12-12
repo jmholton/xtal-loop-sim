@@ -18,6 +18,10 @@ loop.yaml
 *.04-12-26*
 *~
 
+# Local settings (copy settings.template) and jacob_run's default work dir
+settings.local
+jacob_run/work/
+
 # Claude internal state
 .claude/
 

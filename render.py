@@ -9,7 +9,7 @@ Motor settings (tx, ty) are read from the YAML 'motor:' section if present,
 and can be overridden on the command line.
 """
 import sys, os, argparse
-sys.path.insert(0, '/home/jamesh/projects/loop_sim/claude')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # repo root, for loop_sim
 
 import numpy as np
 import yaml

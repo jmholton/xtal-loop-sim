@@ -1,6 +1,14 @@
 #!/bin/bash
-PT=/programs/pytorch/envs/pt/bin/python
-cd /home/jamesh/projects/loop_sim/claude
+# Compare scene_ref.jpg, scene_gpu.jpg and scene_optim.jpg (written by the other
+# *.bash helpers) in the repository root.
+for d in "$(dirname "$0")" "${SLURM_SUBMIT_DIR:-.}"; do
+    [ -f "$d/common.sh" ] && . "$d/common.sh" && break
+done
+[ -n "${REPO_DIR:-}" ] || { echo "$0: cannot find common.sh" >&2; exit 1; }
+cd "$REPO_DIR"
+for f in scene_ref.jpg scene_gpu.jpg scene_optim.jpg; do
+    [ -f "$f" ] || { echo "$0: $f not found; run debug_optim.bash and test_gpu.bash first" >&2; exit 1; }
+done
 
 $PT - <<'EOF'
 from PIL import Image

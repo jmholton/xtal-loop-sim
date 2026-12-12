@@ -192,7 +192,23 @@ crystal colour to distinguish it visually in the rendered image.
 
 ## Python interpreter
 
-This project requires:
+Any Python 3 with the packages in `requirements.txt` (`pip install -r requirements.txt`).
+PyTorch with CUDA is needed only for `--device cuda`.
+
+## Benchmark and regression helpers
+
+`test_gpu.bash`, `test_optim.bash`, `debug_optim.bash`, `check_diff.bash`,
+`profile_*.bash` and `run_gpu.slurm` compare CPU and GPU renders.  Each takes an
+optional scene (default `scene.yaml`, else `scene_files/hampton_300um.yaml`) and needs
+no settings: the Python is `$PT`, else `python3` if it has numpy, else
+`/programs/pytorch/envs/pt/bin/python`.  The GPU steps stop with a message if PyTorch
+has no CUDA device.
+
+```bash
+bash run_gpu.slurm                 # locally
+bash submit.sh run_gpu.slurm       # on Slurm if sbatch exists, else locally
+sbatch -A myacct -p gpu run_gpu.slurm
 ```
-/programs/pytorch/bin/python3
-```
+
+To keep a Python, Slurm account or partition, copy `settings.template` to
+`settings.local` (git-ignored) and uncomment the lines you need.

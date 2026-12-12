@@ -1,27 +1,38 @@
 #!/bin/bash
 #SBATCH --job-name=loop_sim_gpu
-#SBATCH --partition=gpu
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --gres=gpu:1
-#SBATCH --output=/home/jamesh/projects/loop_sim/claude/slurm_%j.log
+#SBATCH --output=slurm_%j.log
+#
+# CPU vs GPU regression check: render the same scene on both at n_cond=1 and 7 to
+# PNG and count the pixels that differ (see "Testing" in CLAUDE.md).
+#
+#   bash submit.sh run_gpu.slurm [SCENE]   # Slurm if present (account/partition from
+#                                          # settings.local), otherwise locally
+#   sbatch [-A acct] [-p partition] run_gpu.slurm [SCENE]
+#   bash run_gpu.slurm [SCENE]             # locally, no Slurm
+for d in "$(dirname "$0")" "${SLURM_SUBMIT_DIR:-.}"; do
+    [ -f "$d/common.sh" ] && . "$d/common.sh" && break
+done
+[ -n "${REPO_DIR:-}" ] || { echo "$0: cannot find common.sh (submit from the repository root)" >&2; exit 1; }
+cd "$REPO_DIR"
+pick_scene "$1"
+need_gpu
 
-PT=/programs/pytorch/envs/pt/bin/python
-cd /home/jamesh/projects/loop_sim/claude
-
-echo "=== Node: $SLURMD_NODENAME  GPU: $CUDA_VISIBLE_DEVICES ===" >&2
+echo "=== Node: ${SLURMD_NODENAME:-$(hostname)}  GPU: ${CUDA_VISIBLE_DEVICES:-default}  scene: $SCENE ===" >&2
 
 echo "=== CPU render n_cond=1 (fast reference) ===" >&2
-time $PT render.py scene.yaml --device cpu --n-cond 1 --output scene_ref1.png
+time $PT render.py "$SCENE" --device cpu --n-cond 1 --output scene_ref1.png
 
 echo "=== GPU render n_cond=1 ===" >&2
-time $PT render.py scene.yaml --device cuda --n-cond 1 --output scene_optim1.png
+time $PT render.py "$SCENE" --device cuda --n-cond 1 --output scene_optim1.png
 
 echo "=== CPU render n_cond=7 (reference) ===" >&2
-time $PT render.py scene.yaml --device cpu --n-cond 7 --output scene_ref.png
+time $PT render.py "$SCENE" --device cpu --n-cond 7 --output scene_ref.png
 
 echo "=== GPU render n_cond=7 ===" >&2
-time $PT render.py scene.yaml --device cuda --n-cond 7 --output scene_optim.png
+time $PT render.py "$SCENE" --device cuda --n-cond 7 --output scene_optim.png
 
 echo "=== Compare (PNG, lossless) ===" >&2
 $PT - <<'PYEOF'

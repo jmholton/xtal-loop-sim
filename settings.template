@@ -1,0 +1,23 @@
+# settings.template: copy to settings.local (gitignored) and uncomment what you need.
+# Every line is optional; an environment variable of the same name wins over this file.
+# Plain KEY=value lines, read by common.sh (shell helpers) and jacob_run/_paths.py.
+# Values are literal ($VAR and ~ are not expanded); relative paths are relative to
+# the repository root.
+
+# Python with numpy, scipy, Pillow, PyYAML (and PyTorch+CUDA for --device cuda).
+# Default: python3 if it has numpy, then /programs/pytorch/envs/pt/bin/python.
+#PT=/programs/pytorch/envs/pt/bin/python
+
+# Slurm, used only by submit.sh.  Default: no account, the cluster's default partition.
+#SLURM_ACCOUNT=my_account
+#SLURM_PARTITION=gpu
+#SLURM_EXTRA=--exclude=node1,node2 --time=24:00:00
+
+# jacob_run/ (see jacob_run/README.md)
+# A checkout of this repository's performance-correctness-optimizations branch, e.g.
+#   git worktree add ../xtal-loop-sim-perf performance-correctness-optimizations
+#JACOB_REPO=../xtal-loop-sim-perf
+# Its Python.  Default: .venv/bin/python inside JACOB_REPO if present, else python3.
+#JACOB_PYTHON=
+# Where generated scenes, renders and frame libraries go.  Default: jacob_run/work
+#JACOB_WORK=/scratch/me/jacob_run
